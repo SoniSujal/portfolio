@@ -32,19 +32,19 @@ a {
 /* Profile Picture with Square Rounded Edges */
 /* Profile Picture with Slightly Curved Edges */
 .profile-img {
-  border-radius: 12px; /* Subtle curve for corners */
-  border: 4px solid #5a5a5a; /* Add a nice border */
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4); /* Soft shadow for depth */
-  transition: transform 0.3s ease, border-color 0.3s ease; /* Smooth hover effects */
+
+
+ 
+
   width: 280px; /* Ensure square dimensions */
-  height: 360px; /* Keep the image square */
+  height: 100%; /* Keep the image square */
   object-fit: cover; /* Ensures the image is not distorted */
 }
-
+/* 
 .profile-img:hover {
-  transform: scale(1.05); /* Slight zoom-in on hover */
-  border-color: #ffce00; /* Highlight border on hover */
-}
+  transform: scale(1.05); 
+  border-color: #ffce00; 
+} */
 
 
 /* Headings and Paragraphs */
