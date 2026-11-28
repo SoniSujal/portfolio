@@ -10,23 +10,43 @@ const encode = (data) =>
 
 const empty = { name: "", email: "", message: "" };
 
+// Web3Forms emails every message to the inbox linked to this key (free plan).
+// The key is public by design: it can only send mail to that one inbox.
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY;
+
 export default function Contact() {
   const [form, setForm] = useState(empty);
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  // Netlify Forms: the static form below is detected at deploy time.
+  // Sends the message by email (Web3Forms) and keeps a copy in Netlify Forms.
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (e.target.elements["bot-field"]?.value) return; // spam bot filled the hidden field
     setStatus("sending");
     try {
-      const res = await fetch("/", {
+      if (!WEB3FORMS_KEY) throw new Error("VITE__WEB3FORMS_KEY is not set");
+      const mail = fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `Portfolio message from ${form.name}`,
+          from_name: "Portfolio contact form",
+          replyto: form.email,
+          ...form,
+        }),
+      }).then((r) => r.json());
+
+      const backup = fetch("/", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: encode({ "form-name": "contact", ...form }),
-      });
-      if (!res.ok) throw new Error(String(res.status));
+      }).catch(() => null);
+
+      const [result] = await Promise.all([mail, backup]);
+      if (!result?.success) throw new Error(result?.message || "send failed");
       setStatus("sent");
       setForm(empty);
     } catch (err) {
