@@ -1,104 +1,39 @@
-import React, { useEffect } from "react";
-import { FaJava, FaReact, FaNodeJs, FaHtml5, FaCss3Alt, FaPython, FaCuttlefish, FaDatabase } from "react-icons/fa"; // Add other icons
-import AOS from 'aos';
-import 'aos/dist/aos.css';  // Import AOS CSS for animations
+import React from "react";
+import { FiCode, FiLayers, FiDatabase, FiCloud, FiTool, FiCpu, FiBookOpen } from "react-icons/fi";
+import { skillGroups, learning } from "../data/profile";
+import SectionHeader from "./SectionHeader";
 
-const Skills = () => {
-  useEffect(() => {
-    AOS.init({
-      duration: 1000,  // Animation duration
-      easing: 'ease-in-out',  // Easing function
-      once: true  // Run animation only once
-    });
-  }, []);
+const icons = [FiCode, FiLayers, FiDatabase, FiCloud, FiTool, FiCpu];
 
+export default function Skills() {
   return (
-    <section id="skills" className="py-16 px-4 bg-gray-50 dark:bg-darkBg text-black dark:text-darkText">
-      <div className="container mx-auto text-center">
-        <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-8">Skills</h2>
-        
-        {/* Programming Languages */}
-        <div className="mt-8" data-aos="fade-up">
-          <h3 className="text-xl font-semibold text-blue-500">Programming Languages</h3>
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mt-4">
-            <div className="flex flex-col items-center hover:scale-105 transition-all">
-              <FaJava className="text-4xl text-orange-500" />
-              <p className="mt-2">Java</p>
-            </div>
-            <div className="flex flex-col items-center hover:scale-105 transition-all">
-              <FaPython className="text-4xl text-yellow-400" />
-              <p className="mt-2">Python</p>
-            </div>
-            <div className="flex flex-col items-center hover:scale-105 transition-all">
-              <FaCuttlefish className="text-4xl text-gray-700" />
-              <p className="mt-2">C</p>
-            </div>
-            <div className="flex flex-col items-center hover:scale-105 transition-all">
-              <FaHtml5 className="text-4xl text-red-500" />
-              <p className="mt-2">JavaScript</p>
-            </div>
-          </div>
+    <section id="skills" className="section">
+      <div className="container-page">
+        <SectionHeader eyebrow="Skills" title="My toolkit" sub="What I use every day to build, ship and debug backend systems." />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {skillGroups.map((g, i) => {
+            const Icon = icons[i % icons.length];
+            return (
+              <article key={g.title} className="reveal card spotlight card-hover p-6" style={{ "--d": `${(i % 3) * 100}ms` }}>
+                <h3 className="flex items-center gap-3 font-bold">
+                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-brand/20 to-brand2/20 text-brand2">
+                    <Icon />
+                  </span>
+                  {g.title}
+                </h3>
+                <ul className="mt-5 flex flex-wrap gap-2">
+                  {g.items.map((s) => (
+                    <li key={s} className="chip transition-colors hover:border-brand2/60 hover:text-brand2">{s}</li>
+                  ))}
+                </ul>
+              </article>
+            );
+          })}
         </div>
-
-        {/* Backend Technologies */}
-        <div className="mt-12" data-aos="fade-up">
-          <h3 className="text-xl font-semibold text-green-500">Backend Technologies</h3>
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mt-4">
-            <div className="flex flex-col items-center hover:scale-105 transition-all">
-              <FaNodeJs className="text-4xl text-green-500" />
-              <p className="mt-2">Node.js</p>
-            </div>
-            <div className="flex flex-col items-center hover:scale-105 transition-all">
-              <FaDatabase className="text-4xl text-blue-700" />
-              <p className="mt-2">Spring Boot</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Frontend Technologies */}
-        <div className="mt-12" data-aos="fade-up">
-          <h3 className="text-xl font-semibold text-blue-500">Frontend Technologies</h3>
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mt-4">
-            <div className="flex flex-col items-center hover:scale-105 transition-all">
-              <FaReact className="text-4xl text-blue-500" />
-              <p className="mt-2">React</p>
-            </div>
-            <div className="flex flex-col items-center hover:scale-105 transition-all">
-              <FaHtml5 className="text-4xl text-red-500" />
-              <p className="mt-2">HTML</p>
-            </div>
-            <div className="flex flex-col items-center hover:scale-105 transition-all">
-              <FaCss3Alt className="text-4xl text-blue-400" />
-              <p className="mt-2">CSS</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Databases */}
-        <div className="mt-12" data-aos="fade-up">
-          <h3 className="text-xl font-semibold text-purple-500">Databases</h3>
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mt-4">
-            <div className="flex flex-col items-center hover:scale-105 transition-all">
-              <FaDatabase className="text-4xl text-blue-700" />
-              <p className="mt-2">MySQL</p>
-            </div>
-            <div className="flex flex-col items-center hover:scale-105 transition-all">
-              <FaDatabase className="text-4xl text-green-500" />
-              <p className="mt-2">MongoDB</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Other Skills */}
-        <div className="mt-12" data-aos="fade-up">
-          <h3 className="text-xl font-semibold text-indigo-500">Other Skills</h3>
-          <div className="flex flex-wrap justify-center gap-8 mt-4">
-            <div className="text-lg font-semibold">Data Structures</div>
-          </div>
-        </div>
+        <p className="reveal mt-6 flex items-center gap-2 text-sm text-muted">
+          <FiBookOpen className="text-accent" /> {learning}
+        </p>
       </div>
     </section>
   );
-};
-
-export default Skills;
+}

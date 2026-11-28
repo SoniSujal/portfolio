@@ -1,71 +1,75 @@
-import React, { useEffect } from 'react';
-import AOS from 'aos';
-import 'aos/dist/aos.css';
-import { FaGithub } from 'react-icons/fa'; // GitHub icon
+import React from "react";
+import { FiGithub, FiArrowUpRight } from "react-icons/fi";
+import { projects } from "../data/profile";
+import SectionHeader from "./SectionHeader";
 
-const AcademicProjects = () => {
-  useEffect(() => {
-    AOS.init({ duration: 1000, easing: 'ease-in-out' });
-  }, []);
-
-  const projects = [
-    {
-      title: "Expense-Tracker",
-      description: [
-        "Web application for managing and tracking expenses.",
-        "Backend built with Express.js for user authentication and CRUD operations.",
-        "MongoDB used to store user data and expenses.",
-        "React.js for dynamic content rendering and user interface updates."
-      ],
-      githubLink: "https://github.com/SoniSujal/Expense-Tracker",
-      icon: <FaGithub />, // Add GitHub icon to the project
-    },
-    {
-      title: "Travell-Management",
-      description: [
-        "Responsive travel blog website using HTML5, CSS, and JavaScript.",
-        "Focused on frontend design with interactive elements.",
-        "Showcases personal writing and web design skills.",
-        "Visually appealing layouts and enhanced user experience."
-      ],
-      githubLink: "https://github.com/SoniSujal/Travell-Management",
-      icon: <FaGithub />, // Add GitHub icon to the project
-    },
-  ];
-
+export default function Projects() {
+  const [featured, ...rest] = projects;
   return (
-    <section id="projects" className="py-20 bg-gradient-to-r from-blue-100 to-blue-300 dark:from-darkBg dark:to-darkHover text-black dark:text-darkText">
-      <h2 className="text-3xl font-semibold text-center mb-8 text-gray-800 dark:text-white">Academic Projects</h2>
-      <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-        {projects.map((project, index) => (
-          <div
-            key={index}
-            className="bg-white p-6 rounded-lg shadow-lg transform transition-all hover:scale-105 hover:shadow-xl hover:bg-gray-50 dark:bg-darkCard dark:hover:bg-darkHover"
-            data-aos="fade-up"
-          >
-            <h3 className="text-2xl font-semibold text-black">{project.title}</h3>
-            <ul className="text-gray-600 mt-4 space-y-2">
-              {project.description.map((point, i) => (
-                <li key={i} className="flex items-start space-x-2">
-                  <i className="fas fa-check-circle text-blue-500 mt-1"></i>
-                  <span>{point}</span>
+    <section id="projects" className="section bg-surface/30">
+      <div className="container-page">
+        <SectionHeader eyebrow="Projects" title="Things I've built on my own" />
+
+        <article className="reveal card spotlight card-hover grid gap-8 overflow-hidden p-6 sm:p-8 lg:grid-cols-[1.3fr_1fr]">
+          <div>
+            <span className="chip !border-accent/40 !text-accent">Featured project</span>
+            <h3 className="mt-4 text-2xl font-extrabold">{featured.title}</h3>
+            <p className="mt-3 leading-relaxed text-muted">{featured.description}</p>
+            <ul className="mt-5 space-y-2">
+              {featured.points.map((p) => (
+                <li key={p} className="flex gap-3 text-muted">
+                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand2" aria-hidden="true" />
+                  {p}
                 </li>
               ))}
             </ul>
-            <a
-              href={project.githubLink}
-              className="mt-4 flex items-center justify-center text-white py-2 px-6 rounded-lg bg-blue-500 hover:bg-blue-600 transition duration-300 ease-in-out transform hover:scale-105"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {project.icon}
-              <span className="ml-2">View Code on GitHub</span>
+            <a href={featured.link} target="_blank" rel="noopener noreferrer" className="btn-ghost mt-6">
+              <FiGithub /> View on GitHub
             </a>
           </div>
-        ))}
+          {/* Simple visual of the app flow */}
+          <div className="relative grid place-items-center rounded-2xl border border-line bg-gradient-to-br from-brand/10 via-transparent to-brand2/10 p-6" aria-hidden="true">
+            <div className="w-full max-w-xs space-y-3">
+              {["Farmer lists crop", "Buyer searches (fuzzy)", "Secure order (JWT)"].map((s, i) => (
+                <div
+                  key={s}
+                  className="animate-bob flex items-center gap-3 rounded-xl border border-line bg-surface/90 px-4 py-3 text-sm font-medium shadow-lg"
+                  style={{ animationDelay: `${i * 0.6}s` }}
+                >
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-brand to-brand2 font-mono text-xs text-white">
+                    {i + 1}
+                  </span>
+                  {s}
+                </div>
+              ))}
+              <div className="flex flex-wrap gap-2 pt-2">
+                {featured.stack.map((t) => (
+                  <span key={t} className="chip">{t}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          {rest.map((p, i) => (
+            <article key={p.title} className="reveal card spotlight card-hover flex flex-col p-6" style={{ "--d": `${i * 120}ms` }}>
+              <div className="flex items-start justify-between gap-4">
+                <h3 className="text-lg font-bold">{p.title}</h3>
+                <a href={p.link} target="_blank" rel="noopener noreferrer" className="icon-btn shrink-0" aria-label={`${p.title} on GitHub`}>
+                  <FiArrowUpRight />
+                </a>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{p.description}</p>
+              <ul className="mt-auto flex flex-wrap gap-2 pt-5">
+                {p.stack.map((t) => (
+                  <li key={t} className="chip">{t}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
-};
-
-export default AcademicProjects;
+}

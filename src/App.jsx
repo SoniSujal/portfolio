@@ -1,28 +1,44 @@
 import React from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import Footer from "./components/Footer";
-import Skills from "./components/Skills";
-import Certifications from "./components/Certifications";  // Added
-import EducationalBackground from "./components/EducationalBackground";  // Added
-import ContactForm from "./components/ContactForm";
+import TechMarquee from "./components/TechMarquee";
+import About from "./components/About";
+import Experience from "./components/Experience";
+import CaseStudy from "./components/CaseStudy";
 import Projects from "./components/Projects";
-import CVSection from "./components/CVSection";
+import Skills from "./components/Skills";
+import Certifications from "./components/Certifications";
+import Education from "./components/Education";
+import Contact from "./components/Contact";
+import Footer from "./components/Footer";
+import { useReveal, useSpotlight } from "./hooks/useEffects";
 
-function App() {
+export default function App() {
+  useReveal();
+  useSpotlight();
+
   return (
-    <div className="bg-white dark:bg-darkBg dark:text-darkText min-h-screen transition-colors duration-300">
+    <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2"
+      >
+        Skip to content
+      </a>
       <Navbar />
-      <Hero />
-      <Skills />
-      <Certifications /> {/* Added */}
-      <EducationalBackground /> {/* Added */}
-      <Projects />
-      <CVSection />
-      <ContactForm />
+      <main id="main">
+        <Hero />
+        <TechMarquee />
+        <About />
+        <Experience />
+        <CaseStudy />
+        <Projects />
+        <Skills />
+        <Certifications />
+        <Education />
+        <Contact />
+      </main>
       <Footer />
-    </div>
+    </>
   );
 }
-
-export default App;

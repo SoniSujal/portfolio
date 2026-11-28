@@ -1,84 +1,94 @@
-import React, { useEffect } from "react";
-import AOS from "aos";
-import "aos/dist/aos.css";
-import pythonAiCert from "../assets/python_Ai.pdf";
-import AlgoP1 from "../assets/Algo_part1.pdf";
-import AlgoP2 from "../assets/Algo_part2.pdf";
-import sql from "../assets/dbms.pdf";
-import data_stru from "../assets/data_structure.pdf";
-import WEB from "../assets/webDev.pdf";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { FiChevronLeft, FiChevronRight, FiAward, FiExternalLink } from "react-icons/fi";
+import { certifications } from "../data/profile";
+import SectionHeader from "./SectionHeader";
 
-const Certifications = () => {
-  useEffect(() => {
-    AOS.init({ duration: 1000, easing: "ease-in-out" });
+export default function Certifications() {
+  const track = useRef(null);
+  const [paused, setPaused] = useState(false);
+  const [page, setPage] = useState(0);
+
+  const step = useCallback((dir) => {
+    const el = track.current;
+    if (!el) return;
+    const card = el.firstElementChild;
+    const w = card ? card.getBoundingClientRect().width + 20 : el.clientWidth;
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+    if (dir > 0 && atEnd) el.scrollTo({ left: 0, behavior: "smooth" });
+    else el.scrollBy({ left: dir * w, behavior: "smooth" });
   }, []);
 
-  const certifications = [
-    {
-      title: "Data Structures",
-      issuer: "University of California San Diego [Coursera]",
-      pdfLink: data_stru,
-    },
-    {
-      title: "HTML, CSS and Javascript for Web Developers",
-      issuer: "Johns Hopkins Universityw [Coursera]",
-      pdfLink: WEB,
-    },
-    {
-      title: "Building Generative AI-Powered Applications with Python",
-      issuer: "IBM [Coursera]",
-      pdfLink: pythonAiCert,
-    },
-    {
-      title: "The Structured Query Language (SQL)",
-      issuer: "University of Colorado Boulder[Coursera]",
-      pdfLink: sql,
-    },
-    {
-      title: " Algorithmic Thinking (Part 1)",
-      issuer: "Rice University [Coursera]",
-      pdfLink: AlgoP1,
-    },
-    {
-      title: " Algorithmic Thinking (Part 2 )",
-      issuer: "Rice University [Coursera]",
-      pdfLink: AlgoP2,
-    },
-  ];
+  // Auto-slide every 3.5s, paused on hover / focus.
+  useEffect(() => {
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const t = setInterval(() => step(1), 3500);
+    return () => clearInterval(t);
+  }, [paused, step]);
+
+  const onScroll = () => {
+    const el = track.current;
+    const card = el?.firstElementChild;
+    if (!card) return;
+    setPage(Math.round(el.scrollLeft / (card.getBoundingClientRect().width + 20)));
+  };
 
   return (
-    <section
-      id="certifications"
-      className="py-16 px-4 bg-gradient-to-r from-blue-100 to-blue-200 dark:from-darkBg dark:to-darkHover text-black dark:text-darkText"
-    >
-      <div className="container mx-auto text-center">
-        <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-8">
-          Certifications
-        </h2>
-        <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {certifications.map((cert, index) => (
-            <div
-              key={index}
-              data-aos="fade-up"
-              data-aos-delay={index * 100}
-              className="bg-white p-6 rounded-xl shadow-lg transform transition-all hover:scale-105 hover:shadow-2xl dark:bg-darkCard dark:text-white dark:hover:bg-blue-800 dark:hover:shadow-xl hover:bg-blue-50 hover:text-white"
-            >
-              <h3 className="font-semibold text-lg text-blue-500 dark:text-white transition-all duration-300 hover:text-yellow-400">
-                {cert.title}
-              </h3>
-              <p className="text-gray-700 dark:text-gray-300 mt-2">{cert.issuer}</p>
-              <button
-                onClick={() => window.open(cert.pdfLink, "_blank")}
-                className="mt-4 bg-blue-500 hover:bg-blue-600 py-2 px-4 rounded-lg text-white transition duration-300 ease-in-out transform hover:scale-105"
-              >
-                Open Certificate
-              </button>
-            </div>
+    <section id="certifications" className="section bg-surface/30">
+      <div className="container-page">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeader eyebrow="Certifications" title="Always learning" />
+          <div className="reveal mb-12 flex gap-2">
+            <button type="button" className="icon-btn" onClick={() => step(-1)} aria-label="Previous certificate">
+              <FiChevronLeft />
+            </button>
+            <button type="button" className="icon-btn" onClick={() => step(1)} aria-label="Next certificate">
+              <FiChevronRight />
+            </button>
+          </div>
+        </div>
+
+        <ul
+          ref={track}
+          onScroll={onScroll}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+          className="slider reveal -mx-4 flex gap-5 overflow-x-auto px-4 pb-4"
+          aria-label="Certificates"
+        >
+          {certifications.map((c) => (
+            <li key={c.title} className="w-[85%] shrink-0 sm:w-[45%] lg:w-[31%]">
+              <article className="card spotlight card-hover flex h-full flex-col p-6">
+                <span className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-accent/25 to-brand/20 text-2xl text-accent">
+                  <FiAward />
+                </span>
+                <h3 className="mt-5 font-bold leading-snug">{c.title}</h3>
+                <p className="mt-2 text-sm text-muted">
+                  {c.issuer} <span className="text-brand2">· {c.platform}</span>
+                </p>
+                <a
+                  href={c.file}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-brand2 hover:underline"
+                >
+                  View certificate <FiExternalLink />
+                </a>
+              </article>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-4 flex justify-center gap-2" aria-hidden="true">
+          {certifications.map((c, i) => (
+            <span
+              key={c.title}
+              className={`h-1.5 rounded-full transition-all duration-500 ${i === page ? "w-8 bg-brand2" : "w-1.5 bg-line"}`}
+            />
           ))}
         </div>
       </div>
     </section>
   );
-};
-
-export default Certifications;
+}
